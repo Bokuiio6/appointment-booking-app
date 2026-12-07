@@ -1,0 +1,185 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "احجز موعدك";
+}
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <span class="eyebrow">
+                <span class="dot"></span>
+                @if (Model.AvailableToday > 0)
+                {
+                    <text>@Model.AvailableToday موعد متاح النهارده</text>
+                }
+                else
+                {
+                    <text>الحجز مفتوح لكل أيام الأسبوع</text>
+                }
+            </span>
+
+            <h1 class="hero-title">
+                احجز موعدك في <em>عيادة النور</em><br />
+                من غير مكالمات ولا انتظار
+            </h1>
+
+            <p class="hero-lead">
+                اختار الخدمة، شوف المواعيد الفاضية، وأكد حجزك في أقل من دقيقة.
+                الموعد بيتقفل باسمك في نفس اللحظة، ومحدش تاني يقدر ياخده.
+            </p>
+
+            <div class="hero-actions">
+                <a class="btn btn-primary" asp-controller="Booking" asp-action="Index">
+                    @Html.Raw(Icons.Svg("calendar-check", 18))
+                    احجز موعد الآن
+                </a>
+                <a class="btn btn-ghost" href="#services">
+                    @Html.Raw(Icons.Svg("list", 18))
+                    شوف الخدمات
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <b>@Model.Services.Count</b>
+                    <span>خدمات متاحة</span>
+                </div>
+                <div>
+                    <b>@(Model.AvailableToday > 0 ? Model.AvailableToday : Model.PreviewDay?.AvailableCount ?? 0)</b>
+                    <span>@(Model.AvailableToday > 0 ? "موعد فاضي النهارده" : "موعد في أقرب يوم")</span>
+                </div>
+                <div>
+                    <b>@(Model.NextAvailableLabel ?? "—")</b>
+                    <span>أقرب موعد متاح</span>
+                </div>
+            </div>
+        </div>
+
+        <aside class="preview" aria-label="معاينة المواعيد المتاحة">
+            <div class="preview-head">
+                <span class="preview-title">@(Model.PrimaryService?.Name ?? "المواعيد المتاحة")</span>
+                <span class="preview-badge">متاح للحجز</span>
+            </div>
+
+            <div class="preview-days">
+                @foreach (var day in Model.PreviewDays)
+                {
+                    <div class="preview-day @(day.Date == Model.PreviewDay?.Date ? "is-active" : "")">
+                        <span>@(day.IsToday ? "النهارده" : day.Weekday)</span>
+                        <b>@day.DayNumber</b>
+                    </div>
+                }
+            </div>
+
+            <div class="preview-slots">
+                @if (Model.PreviewDay is not null)
+                {
+                    foreach (var slot in Model.PreviewDay.Slots.Take(6))
+                    {
+                        <div class="preview-slot @(slot.Available ? "free" : "taken")">
+                            @slot.TimeLabel
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="preview-foot">
+                <span>@(Model.PreviewDay?.AvailableCount ?? 0) موعد فاضي في اليوم ده</span>
+                <a asp-controller="Booking" asp-action="Index" class="btn btn-ghost btn-sm">اختار موعد</a>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="section" id="services">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title">الخدمات المتاحة</h2>
+                <p class="section-sub">كل خدمة ليها مدة وسعر واضحين، والمواعيد بتتفتح على مواعيد عمل العيادة.</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" asp-controller="Booking" asp-action="Index">كل المواعيد</a>
+        </div>
+
+        <div class="services-grid">
+            @foreach (var service in Model.Services)
+            {
+                <article class="service-card">
+                    <span class="service-icon">@Html.Raw(Icons.Svg(service.Icon, 24))</span>
+                    <h3>@service.Name</h3>
+                    <p>@service.ShortDescription</p>
+                    <div class="service-meta">
+                        <span class="chip">@Html.Raw(Icons.Svg("clock", 14)) @Formats.Duration(service.DurationMinutes)</span>
+                        <span class="chip price">@Formats.Money(service.Price) ج.م</span>
+                    </div>
+                    <a class="btn btn-primary btn-sm" asp-controller="Booking" asp-action="Index" asp-route-serviceId="@service.Id">
+                        احجز @service.Name
+                    </a>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title">إزاي الحجز بيمشي؟</h2>
+                <p class="section-sub">تلات خطوات بس، ومفيش تسجيل ولا حساب.</p>
+            </div>
+        </div>
+
+        <div class="steps">
+            <article class="step">
+                <div class="step-num">1</div>
+                <h3>اختار الخدمة واليوم</h3>
+                <p>هتلاقي المواعيد الفاضية معروضة يوم بيوم، والمحجوز منها ظاهر إنه مش متاح.</p>
+            </article>
+            <article class="step">
+                <div class="step-num">2</div>
+                <h3>اكتب اسمك ورقمك</h3>
+                <p>الاسم ورقم الموبايل بس. السيرفر بيتأكد إن الموعد لسه فاضي قبل ما يحفظ.</p>
+            </article>
+            <article class="step">
+                <div class="step-num">3</div>
+                <h3>استلم كود الحجز</h3>
+                <p>بيظهرلك كود الحجز فورًا، وتقدر تضيف الموعد على تقويم موبايلك.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="hours-card">
+            <div>
+                <h3>مواعيد عمل العيادة</h3>
+                <p>الحجز متاح لحد 21 يوم قدّام، وآخر ميعاد للحجز قبل الموعد بنص ساعة.</p>
+                <a class="btn btn-ghost btn-sm" style="margin-top:16px" asp-controller="Booking" asp-action="Index">
+                    @Html.Raw(Icons.Svg("calendar", 16))
+                    افتح جدول المواعيد
+                </a>
+            </div>
+            <div class="hours-list">
+                @foreach (var hours in Model.WorkingHours)
+                {
+                    var name = hours.Day switch
+                    {
+                        DayOfWeek.Saturday => "السبت",
+                        DayOfWeek.Sunday => "الأحد",
+                        DayOfWeek.Monday => "الاثنين",
+                        DayOfWeek.Tuesday => "الثلاثاء",
+                        DayOfWeek.Wednesday => "الأربعاء",
+                        DayOfWeek.Thursday => "الخميس",
+                        _ => "الجمعة"
+                    };
+                    <div class="hours-row @(hours.IsOpen ? "" : "closed")">
+                        <span>@name</span>
+                        <span dir="ltr">@(hours.IsOpen ? $"{hours.OpensAt:h\\:mm} — {hours.ClosesAt:h\\:mm}" : "مغلق")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

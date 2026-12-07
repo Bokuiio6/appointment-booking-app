@@ -1,0 +1,22 @@
+@model SlotChoice
+@{
+    var url = $"/Booking?serviceId={Model.ServiceId}&date={Model.Date:yyyy-MM-dd}&slot={Model.Slot.StartLocal}#patient-panel";
+}
+@if (Model.Slot.Available)
+{
+    <a class="slot @(Model.IsSelected ? "is-selected" : "")"
+       href="@url"
+       data-slot="@Model.Slot.StartLocal"
+       data-label="@Model.Slot.TimeLabel"
+       title="@Model.Slot.TimeLabel — @Model.Slot.EndLabel">
+        @Model.Slot.TimeLabel
+        <small>متاح</small>
+    </a>
+}
+else
+{
+    <span class="slot is-taken" aria-disabled="true">
+        @Model.Slot.TimeLabel
+        <small>@(Model.Slot.IsPast ? "انتهى" : "محجوز")</small>
+    </span>
+}

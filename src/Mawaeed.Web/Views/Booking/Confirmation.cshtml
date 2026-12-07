@@ -1,0 +1,71 @@
+@model Booking
+@{
+    ViewData["Title"] = "تم الحجز";
+    var localStart = ViewData["LocalStart"] as DateTime? ?? Model.StartAtUtc;
+    var localEnd = ViewData["LocalEnd"] as DateTime? ?? Model.EndAtUtc;
+}
+
+<div class="container confirm-wrap">
+    <div class="confirm-card">
+        <div class="confirm-top">
+            <div class="confirm-icon">@Html.Raw(Icons.Svg("check", 30))</div>
+            <h1>تم حجز الموعد</h1>
+            <p>@Formats.FullDate(DateOnly.FromDateTime(localStart)) · @Formats.Time(localStart)</p>
+        </div>
+
+        <div class="confirm-body">
+            <div class="reference-box">
+                <div>
+                    <span class="cell-sub">كود الحجز</span>
+                    <div class="ref">@Model.Reference</div>
+                </div>
+                <span class="badge @Formats.StatusCss(Model.Status)">@Formats.StatusLabel(Model.Status)</span>
+            </div>
+
+            <div class="summary-rows">
+                <div class="summary-row">
+                    <span>الخدمة</span>
+                    <b>@Model.Service?.Name</b>
+                </div>
+                <div class="summary-row">
+                    <span>الوقت</span>
+                    <b>من @Formats.Time(localStart) إلى @Formats.Time(localEnd)</b>
+                </div>
+                <div class="summary-row">
+                    <span>الاسم</span>
+                    <b>@Model.CustomerName</b>
+                </div>
+                <div class="summary-row">
+                    <span>الموبايل</span>
+                    <b dir="ltr" class="ltr-input">@Model.CustomerPhone</b>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="summary-row">
+                        <span>ملاحظات</span>
+                        <b>@Model.Notes</b>
+                    </div>
+                }
+            </div>
+
+            <div class="summary-total">
+                <span>المطلوب في العيادة</span>
+                <span class="amount">@Formats.Money(Model.Service?.Price ?? 0) ج.م</span>
+            </div>
+
+            <div class="alert alert-info alert-gap" style="margin-top:18px">
+                @Html.Raw(Icons.Svg("info", 18))
+                <span>احتفظ بكود الحجز. لو حصل تغيير في الموعد، العيادة هتكلمك على نفس الرقم.</span>
+            </div>
+
+            <div class="confirm-actions">
+                <a class="btn btn-primary" asp-action="Calendar" asp-route-reference="@Model.Reference">
+                    @Html.Raw(Icons.Svg("calendar", 18))
+                    أضف الموعد للتقويم
+                </a>
+                <a class="btn btn-ghost" asp-action="Index">حجز موعد تاني</a>
+                <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">الصفحة الرئيسية</a>
+            </div>
+        </div>
+    </div>
+</div>

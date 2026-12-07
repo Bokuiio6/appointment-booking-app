@@ -1,0 +1,104 @@
+@model AdminDashboardViewModel
+@inject ClinicClock Clock
+@{
+    ViewData["Title"] = "نظرة عامة";
+    ViewData["Subtitle"] = "ملخص حجوزات العيادة";
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="label">@Html.Raw(Icons.Svg("calendar", 16)) حجوزات النهارده</div>
+        <div class="value">@Model.TodayTotal <small>حجز</small></div>
+    </div>
+    <div class="stat-card">
+        <div class="label">@Html.Raw(Icons.Svg("check", 16)) مؤكدة النهارده</div>
+        <div class="value">@Model.TodayConfirmed <small>حجز</small></div>
+    </div>
+    <div class="stat-card">
+        <div class="label">@Html.Raw(Icons.Svg("clock", 16)) في انتظار التأكيد</div>
+        <div class="value">@Model.PendingTotal <small>حجز</small></div>
+    </div>
+    <div class="stat-card accent">
+        <div class="label">@Html.Raw(Icons.Svg("money", 16)) إيراد متوقع</div>
+        <div class="value">@Formats.Money(Model.UpcomingRevenue) <small>ج.م</small></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>جدول النهارده</h2>
+            <span class="sub">@Model.TodayBookings.Count موعد</span>
+        </div>
+        <a class="btn btn-ghost btn-sm" asp-controller="Bookings" asp-action="Index" asp-route-date="@DateTime.Today.ToString("yyyy-MM-dd")">كل حجوزات النهارده</a>
+    </div>
+    <div class="card-body tight">
+        @if (Model.TodayBookings.Count == 0)
+        {
+            <div class="empty-state">
+                <b>مفيش حجوزات النهارده</b>
+                <span>الحجوزات الجديدة هتظهر هنا أول ما تيجي.</span>
+            </div>
+        }
+        else
+        {
+            <div class="list-rows">
+                @foreach (var booking in Model.TodayBookings.Take(10))
+                {
+                    var local = Clock.ToLocal(booking.StartAtUtc);
+                    <div class="list-row">
+                        <div class="when">
+                            @Formats.Time(local)
+                            <small>@Formats.Time(Clock.ToLocal(booking.EndAtUtc))</small>
+                        </div>
+                        <div class="who">
+                            <b>@booking.CustomerName</b>
+                            <span>@booking.Service?.Name · @booking.CustomerPhone</span>
+                        </div>
+                        <span class="badge @Formats.StatusCss(booking.Status)">@Formats.StatusLabel(booking.Status)</span>
+                        <a class="btn btn-ghost btn-sm" asp-controller="Bookings" asp-action="Details" asp-route-id="@booking.Id">تفاصيل</a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>أقرب المواعيد الجاية</h2>
+            <span class="sub">أول 6 حجوزات</span>
+        </div>
+    </div>
+    <div class="card-body tight">
+        @if (Model.UpcomingBookings.Count == 0)
+        {
+            <div class="empty-state">
+                <b>مفيش حجوزات جاية</b>
+                <span>لسه محدش حجز بعد النهارده.</span>
+            </div>
+        }
+        else
+        {
+            <div class="list-rows">
+                @foreach (var booking in Model.UpcomingBookings)
+                {
+                    var local = Clock.ToLocal(booking.StartAtUtc);
+                    <div class="list-row">
+                        <div class="when">
+                            @Formats.Time(local)
+                            <small>@Formats.DayMonth(DateOnly.FromDateTime(local))</small>
+                        </div>
+                        <div class="who">
+                            <b>@booking.CustomerName</b>
+                            <span>@booking.Service?.Name · @booking.CustomerPhone</span>
+                        </div>
+                        <span class="badge @Formats.StatusCss(booking.Status)">@Formats.StatusLabel(booking.Status)</span>
+                        <a class="btn btn-ghost btn-sm" asp-controller="Bookings" asp-action="Details" asp-route-id="@booking.Id">تفاصيل</a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

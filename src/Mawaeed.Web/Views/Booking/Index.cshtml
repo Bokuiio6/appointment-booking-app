@@ -1,0 +1,222 @@
+@model BookingPageViewModel
+@{
+    ViewData["Title"] = "حجز موعد";
+    var selectedSlot = Model.Day?.Slots.FirstOrDefault(s => s.StartLocal == Model.SelectedSlot);
+    var selectedDay = Model.Days.FirstOrDefault(d => d.Date == Model.SelectedDate);
+    var allSlots = Model.Day?.Slots ?? new List<SlotView>();
+    var morning = allSlots.Where(s => int.Parse(s.StartLocal.Split(':')[0]) < 12).ToList();
+    var afternoon = allSlots.Where(s => int.Parse(s.StartLocal.Split(':')[0]) >= 12).ToList();
+}
+
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+            <span>/</span>
+            <span>حجز موعد</span>
+        </div>
+        <h1 class="page-title">احجز موعدك</h1>
+        <p class="page-sub">
+            اختار الخدمة واليوم، وبعدين اختار الوقت الفاضي. الموعد بيتقفل باسمك لحظة التأكيد،
+            ومش هيظهر لحد تاني بعد كده.
+        </p>
+    </div>
+</section>
+
+<div class="container">
+    <form method="post" asp-controller="Booking" asp-action="Index" id="booking-form" class="booking-shell" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Form.ServiceId" />
+        <input type="hidden" asp-for="Form.Date" />
+        <input type="hidden" asp-for="Form.Slot" id="slot-input" />
+
+        <div>
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>الخدمة</h2>
+                    <span class="step-label">الخطوة 1</span>
+                </div>
+                <div class="panel-body">
+                    <div class="service-tabs">
+                        @foreach (var service in Model.Services)
+                        {
+                            <a class="service-tab @(service.Id == Model.SelectedService?.Id ? "is-active" : "")"
+                               asp-controller="Booking" asp-action="Index" asp-route-serviceId="@service.Id">
+                                @service.Name
+                            </a>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>اليوم</h2>
+                    <span class="step-label">الخطوة 2</span>
+                </div>
+                <div class="panel-body">
+                    <div class="day-strip">
+                        @foreach (var day in Model.Days)
+                        {
+                            <a class="day-chip @(day.Date == Model.SelectedDate ? "is-active" : "") @(day.IsClosed ? "is-closed" : "")"
+                               asp-controller="Booking" asp-action="Index"
+                               asp-route-serviceId="@Model.SelectedService?.Id"
+                               asp-route-date="@day.Date.ToString("yyyy-MM-dd")">
+                                <small>@(day.IsToday ? "النهارده" : day.Weekday)</small>
+                                <b>@day.DayNumber</b>
+                                <small>@day.Month</small>
+                                @if (day.IsClosed)
+                                {
+                                    <span class="day-count">مغلق</span>
+                                }
+                                else
+                                {
+                                    <span class="day-count">@day.AvailableCount متاح</span>
+                                }
+                            </a>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>المواعيد المتاحة</h2>
+                    <span class="step-label">الخطوة 3</span>
+                </div>
+                <div class="panel-body">
+                    @if (Model.Day is null)
+                    {
+                        <div class="empty-state">
+                            <b>مفيش خدمات متاحة حاليًا</b>
+                            <span>كلم العيادة على 0100 123 4567</span>
+                        </div>
+                    }
+                    else if (Model.Day.IsClosed)
+                    {
+                        <div class="empty-state">
+                            <b>@Model.Day.ClosedReason</b>
+                            <span>اختار يوم تاني من الشريط اللي فوق.</span>
+                        </div>
+                    }
+                    else if (Model.Day.AvailableCount == 0)
+                    {
+                        <div class="empty-state">
+                            <b>كل مواعيد اليوم ده محجوزة</b>
+                            <span>اختار يوم تاني، أو كلم العيادة على 0100 123 4567.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        @if (morning.Count > 0)
+                        {
+                            <h3 class="slot-group-title">الصبح</h3>
+                            <div class="slot-grid">
+                                @foreach (var slot in morning)
+                                {
+                                    <partial name="_Slot" model="new SlotChoice(slot, Model.SelectedService?.Id ?? 0, Model.SelectedDate, slot.StartLocal == Model.SelectedSlot)" />
+                                }
+                            </div>
+                        }
+                        @if (afternoon.Count > 0)
+                        {
+                            <h3 class="slot-group-title slot-group-title-gap">بعد الضهر</h3>
+                            <div class="slot-grid">
+                                @foreach (var slot in afternoon)
+                                {
+                                    <partial name="_Slot" model="new SlotChoice(slot, Model.SelectedService?.Id ?? 0, Model.SelectedDate, slot.StartLocal == Model.SelectedSlot)" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside class="booking-aside">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>ملخص الحجز</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="summary-rows">
+                        <div class="summary-row">
+                            <span>الخدمة</span>
+                            <b>@(Model.SelectedService?.Name ?? "—")</b>
+                        </div>
+                        <div class="summary-row">
+                            <span>اليوم</span>
+                            <b>@(selectedDay is null ? "—" : Formats.DayMonth(selectedDay.Date))</b>
+                        </div>
+                        <div class="summary-row">
+                            <span>الوقت</span>
+                            <b data-summary="time">@(selectedSlot is null ? "اختار موعد" : selectedSlot.TimeLabel)</b>
+                        </div>
+                        <div class="summary-row">
+                            <span>المدة</span>
+                            <b>@(Model.SelectedService is null ? "—" : Formats.Duration(Model.SelectedService.DurationMinutes))</b>
+                        </div>
+                    </div>
+                    <div class="summary-total">
+                        <span>الإجمالي</span>
+                        <span class="amount">@(Model.SelectedService is null ? "—" : Formats.Money(Model.SelectedService.Price) + " ج.م")</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" id="patient-panel">
+                <div class="panel-head">
+                    <h2>بياناتك</h2>
+                    @if (selectedSlot is null)
+                    {
+                        <span class="step-label">اختار موعد الأول</span>
+                    }
+                </div>
+                <div class="panel-body">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-gap" role="alert">
+                            @Html.Raw(Icons.Svg("alert", 18))
+                            <span>@Model.ErrorMessage</span>
+                        </div>
+                    }
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label asp-for="Form.Name">الاسم بالكامل</label>
+                            <input asp-for="Form.Name" placeholder="مثال: أحمد محمد علي" autocomplete="name" />
+                            <span asp-validation-for="Form.Name" class="field-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Form.Phone">رقم الموبايل</label>
+                            <input asp-for="Form.Phone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" dir="ltr" class="ltr-input" />
+                            <span asp-validation-for="Form.Phone" class="field-error"></span>
+                            <div class="hint">بنبعت عليه تأكيد الموعد وأي تعديل.</div>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Form.Email">الإيميل (اختياري)</label>
+                            <input asp-for="Form.Email" placeholder="name@example.com" dir="ltr" class="ltr-input" />
+                            <span asp-validation-for="Form.Email" class="field-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Form.Notes">ملاحظات (اختياري)</label>
+                            <textarea asp-for="Form.Notes" placeholder="أي حاجة تحب الدكتور يعرفها قبل الموعد"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" data-submit disabled="@(selectedSlot is null)">
+                            @Html.Raw(Icons.Svg("check", 18))
+                            تأكيد الحجز
+                        </button>
+                        <div class="hint hint-center">
+                            بالضغط على تأكيد الحجز أنت موافق على مواعيد العيادة.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}

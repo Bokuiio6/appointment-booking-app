@@ -1,0 +1,24 @@
+## .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+
+## Test results
+TestResults/
+*.trx
+coverage*.xml
+
+## Local database (SQLite) — never commit data files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+## Local secrets / overrides
+appsettings.*.local.json
+.env

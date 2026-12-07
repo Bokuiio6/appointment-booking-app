@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A27F603B-4B0C-4A3D-A6DB-053426CA4266}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mawaeed.Web", "src\Mawaeed.Web\Mawaeed.Web.csproj", "{3EDA9A87-9DE5-4CF8-B878-CF3B9D257F38}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B8B64700-CC64-4722-84B6-F59902A64B0B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mawaeed.Tests", "tests\Mawaeed.Tests\Mawaeed.Tests.csproj", "{9AA44568-3770-4027-BF15-629585E22B5B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3EDA9A87-9DE5-4CF8-B878-CF3B9D257F38}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3EDA9A87-9DE5-4CF8-B878-CF3B9D257F38}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3EDA9A87-9DE5-4CF8-B878-CF3B9D257F38}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3EDA9A87-9DE5-4CF8-B878-CF3B9D257F38}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9AA44568-3770-4027-BF15-629585E22B5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9AA44568-3770-4027-BF15-629585E22B5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9AA44568-3770-4027-BF15-629585E22B5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9AA44568-3770-4027-BF15-629585E22B5B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3EDA9A87-9DE5-4CF8-B878-CF3B9D257F38} = {A27F603B-4B0C-4A3D-A6DB-053426CA4266}
+		{9AA44568-3770-4027-BF15-629585E22B5B} = {B8B64700-CC64-4722-84B6-F59902A64B0B}
+	EndGlobalSection
+EndGlobal

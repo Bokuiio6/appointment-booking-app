@@ -1,0 +1,57 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var title = ViewData["Title"] as string ?? "حجز المواعيد";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title — عيادة النور</title>
+    <meta name="description" content="احجز موعدك في عيادة النور أونلاين في أقل من دقيقة، واختار الخدمة والوقت اللي يناسبك." />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">@Html.Raw(Icons.Svg("calendar-check", 24))</span>
+            <span>
+                <span class="brand-name">عيادة النور</span>
+                <span class="brand-sub">حجز المواعيد أونلاين</span>
+            </span>
+        </a>
+
+        <nav class="nav" aria-label="التنقل الرئيسي">
+            <a asp-controller="Home" asp-action="Index" class="@(current == "Home" ? "is-active" : "")">الرئيسية</a>
+            <a href="/#services">الخدمات</a>
+            <a asp-controller="Booking" asp-action="Index" class="@(current == "Booking" ? "is-active" : "")">حجز موعد</a>
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">لوحة التحكم</a>
+        </nav>
+
+        <div class="header-cta">
+            <a class="btn btn-primary btn-sm" asp-controller="Booking" asp-action="Index">
+                @Html.Raw(Icons.Svg("calendar", 16))
+                احجز موعد
+            </a>
+        </div>
+    </div>
+</header>
+
+<main>
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div>
+            <b>عيادة النور</b> · 12 شارع الجمهورية، المنصورة · <span dir="ltr">0100 123 4567</span>
+        </div>
+        <div>© @DateTime.Now.Year كل الحقوق محفوظة</div>
+    </div>
+</footer>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

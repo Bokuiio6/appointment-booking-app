@@ -1,0 +1,52 @@
+@model Booking
+@inject ClinicClock Clock
+@{
+    ViewData["Title"] = "تفاصيل الحجز";
+    ViewData["Subtitle"] = Model.Reference;
+    var local = Clock.ToLocal(Model.StartAtUtc);
+    var localEnd = Clock.ToLocal(Model.EndAtUtc);
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>@Model.CustomerName</h2>
+            <span class="sub">@Model.Reference</span>
+        </div>
+        <span class="badge @Formats.StatusCss(Model.Status)">@Formats.StatusLabel(Model.Status)</span>
+    </div>
+    <div class="card-body">
+        <div class="summary-rows">
+            <div class="summary-row"><span>الخدمة</span><b>@Model.Service?.Name</b></div>
+            <div class="summary-row"><span>اليوم</span><b>@Formats.FullDate(DateOnly.FromDateTime(local))</b></div>
+            <div class="summary-row"><span>الوقت</span><b>من @Formats.Time(local) إلى @Formats.Time(localEnd)</b></div>
+            <div class="summary-row"><span>الموبايل</span><b dir="ltr" class="ltr-input">@Model.CustomerPhone</b></div>
+            <div class="summary-row"><span>الإيميل</span><b dir="ltr" class="ltr-input">@(Model.CustomerEmail ?? "—")</b></div>
+            <div class="summary-row"><span>ملاحظات</span><b>@(Model.Notes ?? "—")</b></div>
+            <div class="summary-row"><span>السعر</span><b>@Formats.Money(Model.Service?.Price ?? 0) ج.م</b></div>
+            <div class="summary-row"><span>تاريخ الحجز</span><b>@Formats.FullDate(DateOnly.FromDateTime(Clock.ToLocal(Model.CreatedAtUtc)))</b></div>
+        </div>
+
+        <div class="confirm-actions">
+            <a class="btn btn-ghost" asp-action="Index">رجوع للحجوزات</a>
+
+            @if (Model.Status == BookingStatus.Pending)
+            {
+                <form method="post" asp-action="Confirm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-success">@Html.Raw(Icons.Svg("check", 16)) تأكيد الحجز</button>
+                </form>
+            }
+
+            @if (Model.Status != BookingStatus.Cancelled)
+            {
+                <form method="post" asp-action="Cancel">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">@Html.Raw(Icons.Svg("x", 16)) إلغاء الحجز</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

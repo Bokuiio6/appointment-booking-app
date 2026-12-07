@@ -1,0 +1,213 @@
+@model AdminBookingsViewModel
+@inject ClinicClock Clock
+@{
+    ViewData["Title"] = "الحجوزات";
+    ViewData["Subtitle"] = "كل الحجوزات مع الفلترة والتأكيد والإلغاء";
+
+    var dateValue = Model.Filter.Date?.ToString("yyyy-MM-dd");
+    var statusValue = Model.Filter.Status?.ToString();
+    var pageNumber = Model.Result.Page;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>فلترة الحجوزات</h2>
+            <span class="sub">@Model.FilterSummary</span>
+        </div>
+        <span class="badge pending">@Model.PendingTotal في انتظار التأكيد</span>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-area="Admin" asp-controller="Bookings" asp-action="Index" class="filters">
+            <div class="field">
+                <label for="filter-date">اليوم</label>
+                <input id="filter-date" type="date" name="date" value="@dateValue" />
+            </div>
+            <div class="field">
+                <label for="filter-status">الحالة</label>
+                <select id="filter-status" name="status">
+                    <option value="" selected="@(statusValue is null)">كل الحالات</option>
+                    <option value="Pending" selected="@(statusValue == "Pending")">قيد الانتظار</option>
+                    <option value="Confirmed" selected="@(statusValue == "Confirmed")">مؤكد</option>
+                    <option value="Cancelled" selected="@(statusValue == "Cancelled")">ملغي</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="filter-service">الخدمة</label>
+                <select id="filter-service" name="serviceId">
+                    <option value="" selected="@(Model.Filter.ServiceId is null)">كل الخدمات</option>
+                    @foreach (var service in Model.Services)
+                    {
+                        <option value="@service.Id" selected="@(Model.Filter.ServiceId == service.Id)">@service.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="filter-q">بحث</label>
+                <input id="filter-q" type="search" name="q" value="@Model.Filter.Query" placeholder="اسم / موبايل / كود الحجز" />
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    @Html.Raw(Icons.Svg("filter", 16))
+                    تطبيق
+                </button>
+                <a class="btn btn-ghost btn-sm" asp-area="Admin" asp-controller="Bookings" asp-action="Index">مسح</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>@Model.FilterSummary</h2>
+            <span class="sub">@Model.Result.TotalCount حجز · صفحة @Model.Result.Page من @Math.Max(1, Model.Result.TotalPages)</span>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>المريض</th>
+                <th>الخدمة</th>
+                <th>اليوم</th>
+                <th>الوقت</th>
+                <th>الحالة</th>
+                <th>الكود</th>
+                <th class="th-actions">إجراءات</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (Model.Result.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <b>مفيش حجوزات مطابقة للفلترة</b>
+                            <span>جرب تشيل الفلتر أو تختار يوم تاني.</span>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var booking in Model.Result.Items)
+                {
+                    var local = Clock.ToLocal(booking.StartAtUtc);
+                    var localEnd = Clock.ToLocal(booking.EndAtUtc);
+                    var initial = string.IsNullOrEmpty(booking.CustomerName) ? "؟" : booking.CustomerName.Substring(0, 1);
+
+                    <tr>
+                        <td>
+                            <div class="cell-name">
+                                <span class="avatar">@initial</span>
+                                <span>
+                                    <b>@booking.CustomerName</b>
+                                    <span class="cell-sub" dir="ltr">@booking.CustomerPhone</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td>@booking.Service?.Name</td>
+                        <td>
+                            <b>@Formats.DayMonth(DateOnly.FromDateTime(local))</b>
+                            <span class="cell-sub">@Formats.Weekday(DateOnly.FromDateTime(local))</span>
+                        </td>
+                        <td class="time-cell">
+                            <b>@Formats.Time(local)</b>
+                            <span class="cell-sub">ينتهي @Formats.Time(localEnd)</span>
+                        </td>
+                        <td>
+                            <span class="badge @Formats.StatusCss(booking.Status)">@Formats.StatusLabel(booking.Status)</span>
+                        </td>
+                        <td><span class="cell-sub" dir="ltr">@booking.Reference</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@booking.Id">تفاصيل</a>
+
+                                @if (booking.Status == BookingStatus.Pending)
+                                {
+                                    <form method="post" asp-action="Confirm">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@booking.Id" />
+                                        <input type="hidden" name="date" value="@dateValue" />
+                                        <input type="hidden" name="status" value="@statusValue" />
+                                        <input type="hidden" name="serviceId" value="@Model.Filter.ServiceId" />
+                                        <input type="hidden" name="q" value="@Model.Filter.Query" />
+                                        <input type="hidden" name="page" value="@pageNumber" />
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            @Html.Raw(Icons.Svg("check", 14))
+                                            تأكيد
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (booking.Status != BookingStatus.Cancelled)
+                                {
+                                    <form method="post" asp-action="Cancel">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@booking.Id" />
+                                        <input type="hidden" name="date" value="@dateValue" />
+                                        <input type="hidden" name="status" value="@statusValue" />
+                                        <input type="hidden" name="serviceId" value="@Model.Filter.ServiceId" />
+                                        <input type="hidden" name="q" value="@Model.Filter.Query" />
+                                        <input type="hidden" name="page" value="@pageNumber" />
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            @Html.Raw(Icons.Svg("x", 14))
+                                            إلغاء
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Result.TotalPages > 1)
+    {
+        var totalPages = Model.Result.TotalPages;
+        var startPage = Math.Max(1, Model.Result.Page - 2);
+        var endPage = Math.Min(totalPages, startPage + 4);
+        startPage = Math.Max(1, endPage - 4);
+
+        <div class="pagination">
+            <span>عرض @Model.Result.Items.Count من @Model.Result.TotalCount</span>
+            <div class="pages">
+                @if (startPage > 1)
+                {
+                    <a asp-action="Index" asp-route-date="@dateValue" asp-route-status="@statusValue"
+                       asp-route-serviceId="@Model.Filter.ServiceId" asp-route-q="@Model.Filter.Query" asp-route-page="1">1</a>
+                    <span class="dots">…</span>
+                }
+
+                @for (var i = startPage; i <= endPage; i++)
+                {
+                    if (i == Model.Result.Page)
+                    {
+                        <span class="current">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-action="Index"
+                           asp-route-date="@dateValue"
+                           asp-route-status="@statusValue"
+                           asp-route-serviceId="@Model.Filter.ServiceId"
+                           asp-route-q="@Model.Filter.Query"
+                           asp-route-page="@i">@i</a>
+                    }
+                }
+
+                @if (endPage < totalPages)
+                {
+                    <span class="dots">…</span>
+                    <a asp-action="Index" asp-route-date="@dateValue" asp-route-status="@statusValue"
+                       asp-route-serviceId="@Model.Filter.ServiceId" asp-route-q="@Model.Filter.Query" asp-route-page="@totalPages">@totalPages</a>
+                }
+            </div>
+        </div>
+    }
+</div>

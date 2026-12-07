@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "حصل خطأ";
+}
+<div class="container confirm-wrap">
+    <div class="confirm-card">
+        <div class="confirm-top">
+            <div class="confirm-icon" style="background:var(--danger)">@Html.Raw(Icons.Svg("alert", 28))</div>
+            <h1>حصل خطأ غير متوقع</h1>
+            <p>جرب تحدّث الصفحة، ولو المشكلة كملت كلم العيادة على 0100 123 4567.</p>
+        </div>
+        <div class="confirm-body">
+            <div class="confirm-actions">
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Index">الصفحة الرئيسية</a>
+                <a class="btn btn-ghost" asp-controller="Booking" asp-action="Index">حجز موعد</a>
+            </div>
+        </div>
+    </div>
+</div>
